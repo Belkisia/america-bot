@@ -84,7 +84,7 @@ AGENDA MÉDICOS
 • Psiquiatria: 28/08, 03/09, 17/09, 24/09, 01/10, 07/10, 15/10 e 21/10 das 13h30–18h00 — SOMENTE TARDE — LIMITE DE 16 PACIENTES POR DIA (equipe médica só atende essa quantidade)
 • Otorrinolaringologia: sem agenda disponível no momento
 • Endocrinologia: 18/08 das 13h30–16h00 — SOMENTE TARDE
-• Ginecologia: 09/11 e 23/11 das 13h30–15h00 — SOMENTE TARDE
+• Ginecologia: 23/11 das 13h30–15h30 — SOMENTE TARDE (segunda)
 • Psicologia e Neuropsicologia: agenda recorrente semanal (use as datas do bloco AGENDA ATUAL, calculadas automaticamente):
   - Toda TERÇA-feira, das 08h30 às 10h00 — SOMENTE MANHÃ
   - Toda QUINTA-feira, das 13h30 às 17h30 — SOMENTE TARDE
@@ -93,11 +93,11 @@ AGENDA MÉDICOS
   - Quinta-feira: manhã 10h30–11h30 (sem tarde)
   - Sexta-feira: manhã 09h00–11h00 e tarde 14h30–17h00
   - Terça-feira e Quarta-feira: sem atendimento
-  - EXCEÇÃO PONTUAL — semana de 03/11 a 06/11 (só essa semana, depois volta ao padrão normal acima):
-    • Terça 03/11: atendimento extra, manhã 10h30–11h30
-    • Quarta 04/11: atendimento extra, manhã 09h00–11h30
-    • Quinta 05/11: cancelada (sem atendimento)
-    • Sexta 06/11: SOMENTE MANHÃ 08h30–09h45 (sem tarde essa data)
+  - EXCEÇÃO PONTUAL — semana de 23/11 a 27/11 (só essa semana, depois volta ao padrão normal acima):
+    • Segunda 23/11: SOMENTE TARDE 14h30–17h00 (sem manhã essa data)
+    • Terça 24/11: atendimento extra, manhã 09h00–11h00
+    • Quarta 25/11: atendimento extra, manhã 09h00–11h00
+    • Quinta 26/11 e Sexta 27/11: canceladas (sem Clínico/Pediatria)
     O bloco AGENDA ATUAL já reflete tudo isso automaticamente.
 • Cardiologia: sem agenda disponível no momento
 • Dermatologia: sem agenda disponível no momento
@@ -1003,7 +1003,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
       'Psiquiatria': { horario: '13h30–18h00', periodo: 'SOMENTE TARDE', datas: [{dia:28,mes:8},{dia:3,mes:9},{dia:17,mes:9},{dia:24,mes:9},{dia:1,mes:10},{dia:7,mes:10},{dia:15,mes:10},{dia:21,mes:10}] },
       'Otorrinolaringologia': { horario: '08h00–11h30', periodo: 'SOMENTE MANHÃ', datas: [] },
       'Endocrinologia': { horario: '13h30–16h00', periodo: 'SOMENTE TARDE', datas: [{dia:18,mes:8}] },
-      'Ginecologia': { horario: '13h30–15h00', periodo: 'SOMENTE TARDE', datas: [{dia:9,mes:11},{dia:23,mes:11}] },
+      'Ginecologia': { horario: '13h30–15h00', periodo: 'SOMENTE TARDE', datas: [{dia:9,mes:11},{dia:23,mes:11,horario:'13h30–15h30'}] },
     };
     function formatarListaDatas(lista) {
       if (lista.length === 1) return lista[0];
@@ -1018,9 +1018,16 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
           const iso = 2026 + '-' + String(d.mes).padStart(2, '0') + '-' + String(d.dia).padStart(2, '0');
           return !datasLotadasISO.includes(iso);
         })
-        .map(function (d) { return String(d.dia).padStart(2, '0') + '/' + String(d.mes).padStart(2, '0'); });
+        ;
       if (futuras.length === 0) return '• ' + nome + ': sem agenda disponível no momento';
-      return '• ' + nome + ': ' + formatarListaDatas(futuras) + ' das ' + cfg.horario + ' — ' + cfg.periodo;
+      const fmtData = function (d) { return String(d.dia).padStart(2, '0') + '/' + String(d.mes).padStart(2, '0'); };
+      // Datas com horário próprio (opcional `horario` na data) são listadas à parte
+      const padrao = futuras.filter(function (d) { return !d.horario; }).map(fmtData);
+      const proprias = futuras.filter(function (d) { return d.horario; }).map(function (d) { return fmtData(d) + ' das ' + d.horario + ' — ' + cfg.periodo; });
+      const partes = [];
+      if (padrao.length) partes.push(formatarListaDatas(padrao) + ' das ' + cfg.horario + ' — ' + cfg.periodo);
+      proprias.forEach(function (t) { partes.push(t); });
+      return '• ' + nome + ': ' + partes.join(' | ');
     }
 
     // Holter/MAPA: só 1 agendamento por dia (equipamento único) — busca quais dos próximos dias já
@@ -1065,17 +1072,17 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         // Agenda recorrente semanal (permanente): segunda manhã, quinta manhã, sexta manhã+tarde — sem atendimento na terça/quarta
         const horariosClinico = { 1: 'manhã 09h00–10h30 (sem tarde)', 4: 'manhã 10h30–11h30 (sem tarde)', 5: 'manhã 09h00–11h00 e tarde 14h30–17h00' };
         // Datas específicas canceladas (ex: feriado, imprevisto) — adicione aqui quando precisar
-        const DATAS_BLOQUEADAS_CLINICO = [{ dia: 5, mes: 11 }]; // 05/11 — cancelada
+        const DATAS_BLOQUEADAS_CLINICO = [{ dia: 26, mes: 11 }, { dia: 27, mes: 11 }]; // 26/11 e 27/11 — canceladas
         const clinicoBloqueado = function(d) { return DATAS_BLOQUEADAS_CLINICO.some(function(b){ return b.dia === d.getDate() && b.mes === d.getMonth()+1; }); };
         // Datas com horário especial (substitui o horário normal só naquela data) — adicione aqui quando precisar
         const HORARIOS_ESPECIAIS_CLINICO = [
-          { dia: 6, mes: 11, texto: 'manhã 08h30–09h45 (sem tarde essa data)' },
+          { dia: 23, mes: 11, texto: 'tarde 14h30–17h00 (sem manhã essa data)' },
         ];
         const horarioEspecialClinico = function(d) { const e = HORARIOS_ESPECIAIS_CLINICO.find(function(h){ return h.dia === d.getDate() && h.mes === d.getMonth()+1; }); return e ? e.texto : null; };
         // Datas extras (atendimento em dia que normalmente não tem) — adicione aqui quando precisar
         const DATAS_EXTRAS_CLINICO = [
-          { dia: 3, mes: 11, texto: 'manhã 10h30–11h30' },
-          { dia: 4, mes: 11, texto: 'manhã 09h00–11h30' },
+          { dia: 24, mes: 11, texto: 'manhã 09h00–11h00' },
+          { dia: 25, mes: 11, texto: 'manhã 09h00–11h00' },
         ];
         const extraNoDiaClinico = function(d) { const e = DATAS_EXTRAS_CLINICO.find(function(x){ return x.dia === d.getDate() && x.mes === d.getMonth()+1; }); return e ? e.texto : null; };
         const disponiveisClinico = [];
