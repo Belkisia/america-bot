@@ -93,11 +93,12 @@ AGENDA MÉDICOS
   - Quinta-feira: manhã 10h30–11h30 (sem tarde)
   - Sexta-feira: manhã 09h00–11h00 e tarde 14h30–17h00
   - Terça-feira e Quarta-feira: sem atendimento
-  - EXCEÇÃO PONTUAL — semana de 23/11 a 27/11 (só essa semana, depois volta ao padrão normal acima):
-    • Segunda 23/11: SOMENTE TARDE 14h30–17h00 (sem manhã essa data)
-    • Terça 24/11: atendimento extra, manhã 09h00–11h00
-    • Quarta 25/11: atendimento extra, manhã 09h00–11h00
-    • Quinta 26/11 e Sexta 27/11: canceladas (sem Clínico/Pediatria)
+  - EXCEÇÃO PONTUAL — semana de 30/11 a 04/12 (só essa semana, depois volta ao padrão normal acima):
+    • Segunda 30/11: padrão normal (manhã 09h00–10h30)
+    • Terça 01/12: sem atendimento (padrão)
+    • Quarta 02/12: atendimento extra, SOMENTE MANHÃ 09h00–11h30
+    • Quinta 03/12: SOMENTE MANHÃ 09h30–11h30
+    • Sexta 04/12: SOMENTE MANHÃ 09h30–11h30 (sem tarde essa data)
     O bloco AGENDA ATUAL já reflete tudo isso automaticamente.
 • Cardiologia: sem agenda disponível no momento
 • Dermatologia: sem agenda disponível no momento
@@ -119,7 +120,7 @@ Dias disponíveis: TERÇA, 14h00–16h00 (tarde), e SEXTA, 16h00–17h30 (tarde)
 ATENÇÃO — RESTRIÇÃO PERMANENTE DE TERÇA-FEIRA: na TERÇA, SOMENTE estes exames são feitos: Tireoide (sem Doppler), Mamas, Axilas, Abdome Total, Abdome Superior, Vias Urinárias, Próstata, Transvaginal/Endovaginal, Obstétrica. Se o paciente pedir um exame de ultrassom que NÃO está nessa lista para terça-feira, informe que nesse dia não é possível fazer esse exame específico e ofereça a sexta-feira como alternativa (que faz todos os exames). Essa restrição vale pra TODA terça, permanentemente — não é uma exceção pontual.
 ATENÇÃO — IDADE MÍNIMA PARA ULTRASSOM DE PÉS: só é feito a partir de 7 anos de idade. Se o paciente pedir ultrassom de pés para uma criança menor de 7 anos, informe claramente que não é possível nessa idade.
 ATENÇÃO — NÃO REALIZAMOS: Ultrassom Obstétrico com Doppler, e Morfológica para gestação gemelar/múltipla. Se o paciente pedir algum desses, informe CLARAMENTE que a clínica não realiza esse exame específico e que ele precisa procurar outro local — não ofereça alternativa nem diga "vou verificar".
-ATENÇÃO — EXCEÇÃO PONTUAL SEMANA DE 23/11 A 27/11 (só essas datas, depois volta ao padrão normal): TERÇA 24/11 ultrassom das 13h30 às 15h30 (vale a restrição de exames de terça: sem morfológica e sem articulação, só os exames da lista de terça); QUARTA 25/11 ultrassom de MANHÃ das 08h30 às 11h00 e à TARDE das 13h30 às 15h30 (todos os exames); SEXTA 27/11 ultrassom das 17h00 às 18h00 (todos os exames). Ofereça apenas esses horários nessas datas. O bloco AGENDA ATUAL já reflete isso automaticamente.
+ATENÇÃO — EXCEÇÃO PONTUAL SEMANA DE 30/11 A 04/12 (só essas datas, depois volta ao padrão normal): TERÇA 01/12 ultrassom à tarde a partir das 13h30 (informe como "a partir das 13h30", sem inventar horário de término; vale a restrição de exames de terça: sem morfológica e sem articulação, só os exames da lista de terça); QUARTA 02/12 ultrassom SOMENTE de MANHÃ das 08h30 às 11h30, sem tarde (todos os exames); SEXTA 04/12 ultrassom das 17h00 às 18h00 (todos os exames). Ofereça apenas esses horários nessas datas. O bloco AGENDA ATUAL já reflete isso automaticamente.
 MORFOLÓGICO: 1ºTri=11–13sem6d(R$230) | 2ºTri=20–23sem6d(R$280) | 3ºTri=32–34sem6d.
 REGRA CRÍTICA MORFOLÓGICO: se o paciente responder diretamente "1º trimestre", "1 trimestre", "primeiro trimestre", "2º trimestre", "segundo trimestre" (sem informar semanas exatas), ACEITE essa resposta como suficiente para identificar qual exame ele quer. NÃO peça semanas exatas de novo — isso já responde qual dos dois exames é. Prossiga direto para confirmar e pedir nome+nascimento. Só peça semanas exatas se o paciente não souber dizer o trimestre.
 ATENÇÃO — MORFOLÓGICA 1º OU 2º TRIMESTRE: ao confirmar o agendamento desse exame, sempre avise a paciente que ela precisa trazer os ultrassons anteriores (exames de ultrassom obstétrico já feitos) no dia da realização.
@@ -1072,17 +1073,17 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         // Agenda recorrente semanal (permanente): segunda manhã, quinta manhã, sexta manhã+tarde — sem atendimento na terça/quarta
         const horariosClinico = { 1: 'manhã 09h00–10h30 (sem tarde)', 4: 'manhã 10h30–11h30 (sem tarde)', 5: 'manhã 09h00–11h00 e tarde 14h30–17h00' };
         // Datas específicas canceladas (ex: feriado, imprevisto) — adicione aqui quando precisar
-        const DATAS_BLOQUEADAS_CLINICO = [{ dia: 26, mes: 11 }, { dia: 27, mes: 11 }]; // 26/11 e 27/11 — canceladas
+        const DATAS_BLOQUEADAS_CLINICO = [];
         const clinicoBloqueado = function(d) { return DATAS_BLOQUEADAS_CLINICO.some(function(b){ return b.dia === d.getDate() && b.mes === d.getMonth()+1; }); };
         // Datas com horário especial (substitui o horário normal só naquela data) — adicione aqui quando precisar
         const HORARIOS_ESPECIAIS_CLINICO = [
-          { dia: 23, mes: 11, texto: 'tarde 14h30–17h00 (sem manhã essa data)' },
+          { dia: 3, mes: 12, texto: 'manhã 09h30–11h30 (sem tarde)' },
+          { dia: 4, mes: 12, texto: 'manhã 09h30–11h30 (sem tarde essa data)' },
         ];
         const horarioEspecialClinico = function(d) { const e = HORARIOS_ESPECIAIS_CLINICO.find(function(h){ return h.dia === d.getDate() && h.mes === d.getMonth()+1; }); return e ? e.texto : null; };
         // Datas extras (atendimento em dia que normalmente não tem) — adicione aqui quando precisar
         const DATAS_EXTRAS_CLINICO = [
-          { dia: 24, mes: 11, texto: 'manhã 09h00–11h00' },
-          { dia: 25, mes: 11, texto: 'manhã 09h00–11h00' },
+          { dia: 2, mes: 12, texto: 'manhã 09h00–11h30' },
         ];
         const extraNoDiaClinico = function(d) { const e = DATAS_EXTRAS_CLINICO.find(function(x){ return x.dia === d.getDate() && x.mes === d.getMonth()+1; }); return e ? e.texto : null; };
         const disponiveisClinico = [];
@@ -1110,8 +1111,8 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         const bloqueada = function(d) { return DATAS_BLOQUEADAS_USG.some(function(b){ return b.dia === d.getDate() && b.mes === d.getMonth()+1; }); };
         // Datas com horário excepcional num dia que JÁ é de ultrassom (ex: terça com horário estendido) — adicione aqui quando precisar
         const HORARIOS_ESPECIAIS_USG = [
-          { dia: 24, mes: 11, texto: 'Terça: 13h30–15h30 (sem morfológica/articulação)' }, // exceção pontual semana 23/11
-          { dia: 27, mes: 11, texto: 'Sexta: 17h00–18h00' }, // exceção pontual semana 23/11
+          { dia: 1, mes: 12, texto: 'Terça: a partir das 13h30 (sem morfológica/articulação)' }, // exceção pontual semana 30/11
+          { dia: 4, mes: 12, texto: 'Sexta: 17h00–18h00' }, // exceção pontual semana 30/11
         ];
         const horarioEspecial = function(d) {
           const e = HORARIOS_ESPECIAIS_USG.find(function(h){ return h.dia === d.getDate() && h.mes === d.getMonth()+1; });
@@ -1119,7 +1120,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         };
         // Datas EXTRAS pontuais — dias que normalmente NÃO têm ultrassom, mas essa semana têm um atendimento a mais
         const DATAS_EXTRAS_USG = [
-          { dia: 25, mes: 11, texto: 'Quarta: manhã 08h30–11h00 e tarde 13h30–15h30' }, // extra pontual: quarta 25/11
+          { dia: 2, mes: 12, texto: 'Quarta: manhã 08h30–11h30 (sem tarde)' }, // extra pontual: quarta 02/12
         ];
         const extraNoDia = function(d) {
           const e = DATAS_EXTRAS_USG.find(function(x){ return x.dia === d.getDate() && x.mes === d.getMonth()+1; });
