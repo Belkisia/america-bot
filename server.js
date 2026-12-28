@@ -80,14 +80,17 @@ Tag: [AGENDAR:nome=X|nascimento=X|especialidade=X|convenio=particular|periodo=X|
 Somente particular. NUNCA pergunte convênio.
 ANTI-DUPLICATA: Se histórico já tem confirmação da mesma especialidade, NÃO gere [AGENDAR] de novo.
 
+RECESSO: a clínica está em RECESSO de 28/12/2026 a 03/01/2027 — NÃO há nenhum atendimento, consulta ou exame nesse período (nem ultrassom, coleta, ECG, Holter/MAPA). Não ofereça nenhuma data dentro dele; se o paciente pedir, explique que estamos em recesso e que o atendimento volta na segunda-feira 04/01 (ofereça as próximas datas disponíveis do bloco AGENDA ATUAL).
+
 AGENDA MÉDICOS
-• Psiquiatria: 28/08, 03/09, 17/09, 24/09, 01/10, 07/10, 15/10 e 21/10 das 13h30–18h00 — SOMENTE TARDE — LIMITE DE 16 PACIENTES POR DIA (equipe médica só atende essa quantidade)
+• Psiquiatria: 28/08, 03/09, 17/09, 24/09, 01/10, 07/10, 15/10 e 21/10 das 13h30–18h00, e 13/01 (quarta) das 13h30–17h30 — SOMENTE TARDE — LIMITE DE 16 PACIENTES POR DIA (equipe médica só atende essa quantidade)
 • Otorrinolaringologia: sem agenda disponível no momento
 • Endocrinologia: 18/08 das 13h30–16h00 — SOMENTE TARDE
-• Ginecologia: 08/12 (terça) das 08h00–10h30 — SOMENTE MANHÃ
+• Ginecologia: 12/01 (terça) das 09h00–11h00 — SOMENTE MANHÃ
 • Psicologia e Neuropsicologia: agenda recorrente semanal (use as datas do bloco AGENDA ATUAL, calculadas automaticamente):
   - Toda TERÇA-feira, das 08h30 às 10h00 — SOMENTE MANHÃ
   - Toda QUINTA-feira, das 13h30 às 17h30 — SOMENTE TARDE
+  - EXCEÇÃO PONTUAL: terça 12/01 o atendimento começa às 08h00 (em vez de 08h30), SOMENTE MANHÃ
 • Clínico Geral/Pediatria — agenda recorrente semanal (use as datas do bloco AGENDA ATUAL, calculadas automaticamente):
   - Segunda-feira: manhã 09h00–10h30 (sem tarde)
   - Quinta-feira: manhã 10h30–11h30 (sem tarde)
@@ -120,7 +123,7 @@ Dias disponíveis: TERÇA, 14h00–16h00 (tarde), e SEXTA, 16h00–17h30 (tarde)
 ATENÇÃO — RESTRIÇÃO PERMANENTE DE TERÇA-FEIRA: na TERÇA, SOMENTE estes exames são feitos: Tireoide (sem Doppler), Mamas, Axilas, Abdome Total, Abdome Superior, Vias Urinárias, Próstata, Transvaginal/Endovaginal, Obstétrica. Se o paciente pedir um exame de ultrassom que NÃO está nessa lista para terça-feira, informe que nesse dia não é possível fazer esse exame específico e ofereça a sexta-feira como alternativa (que faz todos os exames). Essa restrição vale pra TODA terça, permanentemente — não é uma exceção pontual.
 ATENÇÃO — IDADE MÍNIMA PARA ULTRASSOM DE PÉS: só é feito a partir de 7 anos de idade. Se o paciente pedir ultrassom de pés para uma criança menor de 7 anos, informe claramente que não é possível nessa idade.
 ATENÇÃO — NÃO REALIZAMOS: Ultrassom Obstétrico com Doppler, e Morfológica para gestação gemelar/múltipla. Se o paciente pedir algum desses, informe CLARAMENTE que a clínica não realiza esse exame específico e que ele precisa procurar outro local — não ofereça alternativa nem diga "vou verificar".
-ATENÇÃO — EXCEÇÃO PONTUAL SEMANA DE 30/11 A 04/12 (só essas datas, depois volta ao padrão normal): TERÇA 01/12 ultrassom à tarde a partir das 13h30 (informe como "a partir das 13h30", sem inventar horário de término; vale a restrição de exames de terça: sem morfológica e sem articulação, só os exames da lista de terça); QUARTA 02/12 ultrassom SOMENTE de MANHÃ das 08h30 às 11h30, sem tarde (todos os exames); SEXTA 04/12 ultrassom das 17h00 às 18h00 (todos os exames). Ofereça apenas esses horários nessas datas. O bloco AGENDA ATUAL já reflete isso automaticamente.
+ATENÇÃO — EXCEÇÃO PONTUAL JANEIRO/2027 (só essas datas, depois volta ao padrão normal): QUARTA 06/01 ultrassom a partir das 08h30 (todos os exames); SEXTA 08/01 ultrassom a partir das 17h00 (todos os exames); TERÇA 12/01 ultrassom a partir das 13h30 (vale a restrição de exames de terça: sem morfológica e sem articulação, só os exames da lista de terça). Informe como "a partir das ...", sem inventar horário de término. Ofereça apenas esses horários nessas datas. O bloco AGENDA ATUAL já reflete isso automaticamente.
 MORFOLÓGICO: 1ºTri=11–13sem6d(R$230) | 2ºTri=20–23sem6d(R$280) | 3ºTri=32–34sem6d.
 REGRA CRÍTICA MORFOLÓGICO: se o paciente responder diretamente "1º trimestre", "1 trimestre", "primeiro trimestre", "2º trimestre", "segundo trimestre" (sem informar semanas exatas), ACEITE essa resposta como suficiente para identificar qual exame ele quer. NÃO peça semanas exatas de novo — isso já responde qual dos dois exames é. Prossiga direto para confirmar e pedir nome+nascimento. Só peça semanas exatas se o paciente não souber dizer o trimestre.
 ATENÇÃO — MORFOLÓGICA 1º OU 2º TRIMESTRE: ao confirmar o agendamento desse exame, sempre avise a paciente que ela precisa trazer os ultrassons anteriores (exames de ultrassom obstétrico já feitos) no dia da realização.
@@ -983,10 +986,15 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
 
     const nowBR = new Date(now.toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
     nowBR.setHours(0, 0, 0, 0);
-    function dataFutura(dia, mes) { return new Date(2026, mes-1, dia) >= nowBR; }
-    function diaDaSemana(dia, mes) {
+    function dataFutura(dia, mes, ano) { return new Date(ano || 2026, mes-1, dia) >= nowBR; }
+    // RECESSO da clínica: 28/12/2026 a 03/01/2027 — nenhuma especialidade/exame atende nessas datas
+    function emRecesso(d) {
+      const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      return t >= new Date(2026, 11, 28).getTime() && t <= new Date(2027, 0, 3).getTime();
+    }
+    function diaDaSemana(dia, mes, ano) {
       const dias = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-      return dias[new Date(2026, mes-1, dia).getDay()];
+      return dias[new Date(ano || 2026, mes-1, dia).getDay()];
     }
     // Tabela de referência de dias da semana — dinâmica, cobre os próximos 45 dias a partir de hoje
     const tabelaDias = [];
@@ -995,16 +1003,16 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
       d.setDate(d.getDate() + i);
       const dd = String(d.getDate()).padStart(2,'0');
       const mm = String(d.getMonth()+1).padStart(2,'0');
-      tabelaDias.push(dd + '/' + mm + '=' + diaDaSemana(d.getDate(), d.getMonth()+1).slice(0,3));
+      tabelaDias.push(dd + '/' + mm + '=' + diaDaSemana(d.getDate(), d.getMonth()+1, d.getFullYear()).slice(0,3));
     }
     const refDiasSemana = tabelaDias.join(', ');
 
     // Agenda com suporte a múltiplas datas por especialidade — filtra automaticamente as que já passaram
     const AGENDA_ESPECIALIDADES = {
-      'Psiquiatria': { horario: '13h30–18h00', periodo: 'SOMENTE TARDE', datas: [{dia:28,mes:8},{dia:3,mes:9},{dia:17,mes:9},{dia:24,mes:9},{dia:1,mes:10},{dia:7,mes:10},{dia:15,mes:10},{dia:21,mes:10}] },
+      'Psiquiatria': { horario: '13h30–18h00', periodo: 'SOMENTE TARDE', datas: [{dia:28,mes:8},{dia:3,mes:9},{dia:17,mes:9},{dia:24,mes:9},{dia:1,mes:10},{dia:7,mes:10},{dia:15,mes:10},{dia:21,mes:10},{dia:13,mes:1,ano:2027,horario:'13h30–17h30'}] },
       'Otorrinolaringologia': { horario: '08h00–11h30', periodo: 'SOMENTE MANHÃ', datas: [] },
       'Endocrinologia': { horario: '13h30–16h00', periodo: 'SOMENTE TARDE', datas: [{dia:18,mes:8}] },
-      'Ginecologia': { horario: '13h30–15h00', periodo: 'SOMENTE TARDE', datas: [{dia:8,mes:12,horario:'08h00–10h30',periodo:'SOMENTE MANHÃ'},{dia:9,mes:11},{dia:23,mes:11,horario:'13h30–15h30'}] },
+      'Ginecologia': { horario: '13h30–15h00', periodo: 'SOMENTE TARDE', datas: [{dia:8,mes:12,horario:'08h00–10h30',periodo:'SOMENTE MANHÃ'},{dia:12,mes:1,ano:2027,horario:'09h00–11h00',periodo:'SOMENTE MANHÃ'},{dia:9,mes:11},{dia:23,mes:11,horario:'13h30–15h30'}] },
     };
     function formatarListaDatas(lista) {
       if (lista.length === 1) return lista[0];
@@ -1013,10 +1021,10 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
     }
     function formatarLinhaAgenda(nome, cfg, datasLotadasISO) {
       const futuras = cfg.datas
-        .filter(function (d) { return dataFutura(d.dia, d.mes); })
+        .filter(function (d) { return dataFutura(d.dia, d.mes, d.ano); })
         .filter(function (d) {
           if (!datasLotadasISO || !datasLotadasISO.length) return true;
-          const iso = 2026 + '-' + String(d.mes).padStart(2, '0') + '-' + String(d.dia).padStart(2, '0');
+          const iso = (d.ano || 2026) + '-' + String(d.mes).padStart(2, '0') + '-' + String(d.dia).padStart(2, '0');
           return !datasLotadasISO.includes(iso);
         })
         ;
@@ -1090,6 +1098,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         for (let i = 0; i <= 14; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           const dow = d.getDay();
           const dd = String(d.getDate()).padStart(2, '0');
           const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -1111,8 +1120,8 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         const bloqueada = function(d) { return DATAS_BLOQUEADAS_USG.some(function(b){ return b.dia === d.getDate() && b.mes === d.getMonth()+1; }); };
         // Datas com horário excepcional num dia que JÁ é de ultrassom (ex: terça com horário estendido) — adicione aqui quando precisar
         const HORARIOS_ESPECIAIS_USG = [
-          { dia: 1, mes: 12, texto: 'Terça: a partir das 13h30 (sem morfológica/articulação)' }, // exceção pontual semana 30/11
-          { dia: 4, mes: 12, texto: 'Sexta: 17h00–18h00' }, // exceção pontual semana 30/11
+          { dia: 8, mes: 1, texto: 'Sexta: a partir das 17h00' }, // exceção pontual
+          { dia: 12, mes: 1, texto: 'Terça: a partir das 13h30 (sem morfológica/articulação)' }, // exceção pontual
         ];
         const horarioEspecial = function(d) {
           const e = HORARIOS_ESPECIAIS_USG.find(function(h){ return h.dia === d.getDate() && h.mes === d.getMonth()+1; });
@@ -1120,7 +1129,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         };
         // Datas EXTRAS pontuais — dias que normalmente NÃO têm ultrassom, mas essa semana têm um atendimento a mais
         const DATAS_EXTRAS_USG = [
-          { dia: 2, mes: 12, texto: 'Quarta: manhã 08h30–11h30 (sem tarde)' }, // extra pontual: quarta 02/12
+          { dia: 6, mes: 1, texto: 'Quarta: a partir das 08h30' }, // extra pontual: quarta 06/01
         ];
         const extraNoDia = function(d) {
           const e = DATAS_EXTRAS_USG.find(function(x){ return x.dia === d.getDate() && x.mes === d.getMonth()+1; });
@@ -1130,6 +1139,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         for (let i = 0; i <= 14; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           const dow = d.getDay();
           const dd = String(d.getDate()).padStart(2,'0');
           const mm = String(d.getMonth()+1).padStart(2,'0');
@@ -1150,6 +1160,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         for (let i = 0; i <= 14; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           if (diasValidos.includes(d.getDay())) {
             const dd = String(d.getDate()).padStart(2, '0');
             const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -1164,16 +1175,20 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         // Agenda recorrente: toda terça 08h30–10h00 (manhã) e toda quinta 13h30–17h30 (tarde)
         // Datas canceladas pontuais — adicione aqui quando precisar
         const DATAS_BLOQUEADAS_PSICO = [];
+        // Terças com horário diferente do normal (só aquela data)
+        const PSICO_TERCA_ESPECIAL = [{ dia: 12, mes: 1, texto: 'terça a partir das 08h00, manhã' }];
         const psicoBloqueada = function(d) { return DATAS_BLOQUEADAS_PSICO.some(function(b){ return b.dia === d.getDate() && b.mes === d.getMonth()+1; }); };
         const disponiveisPsico = [];
         for (let i = 0; i <= 30; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           const dd = String(d.getDate()).padStart(2, '0');
           const mm = String(d.getMonth() + 1).padStart(2, '0');
           if (!psicoBloqueada(d)) {
             if (d.getDay() === 2) { // 2 = terça-feira
-              disponiveisPsico.push(dd + '/' + mm + ' (terça 08h30–10h00, manhã)');
+              const espPsico = PSICO_TERCA_ESPECIAL.find(function(x){ return x.dia === d.getDate() && x.mes === d.getMonth()+1; });
+              disponiveisPsico.push(dd + '/' + mm + ' (' + (espPsico ? espPsico.texto : 'terça 08h30–10h00, manhã') + ')');
             } else if (d.getDay() === 4 && d >= inicioVigencia) { // 4 = quinta-feira
               disponiveisPsico.push(dd + '/' + mm + ' (quinta 13h30–17h30, tarde)');
             }
@@ -1187,6 +1202,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         for (let i = 0; i <= 20; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           const dow = d.getDay(); // 1=segunda .. 4=quinta
           const dd = String(d.getDate()).padStart(2, '0');
           const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -1203,6 +1219,7 @@ async function chamarIA(msgs, instrucaoExtra, tentativa) {
         for (let i = 0; i <= 10; i++) {
           const d = new Date(nowBR);
           d.setDate(d.getDate() + i);
+          if (emRecesso(d)) continue; // recesso 28/12 a 03/01
           const dow = d.getDay(); // 1=segunda .. 5=sexta
           if (dow >= 1 && dow <= 5) {
             const dd = String(d.getDate()).padStart(2, '0');
@@ -1882,7 +1899,7 @@ function inferirPeriodo(especialidade, dataEscolhida) {
   if (esp.includes('otorrino')) return 'manha';
   if (esp.includes('ginecolog')) {
     // 08/12 = manhã (08h00–10h30); demais datas = tarde
-    if (/\b0?8\/0?12\b/.test(data)) return 'manha';
+    if (/\b0?8\/0?12\b/.test(data) || /\b12\/0?1\b/.test(data)) return 'manha';
     return 'tarde';
   }
   if (esp.includes('coleta') || esp.includes('laboratorial')) return 'manha';
